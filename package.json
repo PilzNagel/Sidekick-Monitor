@@ -1,6 +1,6 @@
 {
   "name": "hilfsanwendung",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Sidekick Monitor - dein persönliches Dashboard für den zweiten Bildschirm",
   "main": "src/main.js",
   "author": "",
@@ -8,6 +8,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
+    "test": "node --test",
     "build": "electron-builder --win",
     "build:portable": "electron-builder --win portable"
   },

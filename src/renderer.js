@@ -4,6 +4,7 @@ let weatherRefreshTimer = null;
 let audioRefreshTimer = null;
 let audioSnapshot = null;
 let gameVolumeProcess = null;
+let latestSystemData = null;
 let quickLaunchItems = [];
 const DEFAULT_SYSTEM_REFRESH_SECONDS = 8;
 const MIN_SYSTEM_REFRESH_SECONDS = 1;
@@ -178,6 +179,8 @@ async function updateSystem() {
     $("battery").textContent = data.battery.hasBattery
       ? `${data.battery.percent}%${data.battery.charging ? " · Laden" : ""}`
       : "Netzbetrieb";
+    latestSystemData = data;
+    renderSystemWarningBanner(data);
   } catch (error) {
     console.error(error);
   } finally {
@@ -346,6 +349,50 @@ function renderBrowserShortcutSettings() {
     </div>
   `).join("");
   $("add-browser-shortcut").disabled = shortcuts.length >= MAX_BROWSER_SHORTCUTS;
+}
+
+function renderSystemWarningSettings() {
+  const definitions = window.SidekickSystemWarnings.definitions;
+  const settings = loadPreferences().systemWarnings || {};
+  $("system-warning-options").innerHTML = definitions.map((definition) => {
+    const setting = settings[definition.id] || {};
+    const enabled = typeof setting.enabled === "boolean" ? setting.enabled : true;
+    const threshold = window.SidekickSystemWarnings.normalizeWarningThreshold(setting.threshold, definition);
+    const enabledId = `system-warning-enabled-${definition.id}`;
+    const thresholdId = `system-warning-threshold-${definition.id}`;
+    return `
+      <div class="system-warning-option">
+        <label class="system-warning-toggle" for="${enabledId}">
+          <input id="${enabledId}" type="checkbox" data-warning-id="${definition.id}" data-warning-field="enabled" ${enabled ? "checked" : ""}>
+          <span><strong>${escapeHtml(definition.label)}</strong><small>${escapeHtml(definition.description)}</small></span>
+        </label>
+        <label class="system-warning-threshold" for="${thresholdId}">
+          <span>Warnen ab</span>
+          <span><input id="${thresholdId}" type="number" min="${definition.minThreshold}" max="${definition.maxThreshold}" step="1" value="${threshold}" data-warning-id="${definition.id}" data-warning-field="threshold" ${enabled ? "" : "disabled"}><span>${escapeHtml(definition.unit)}</span></span>
+        </label>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderSystemWarningBanner(data) {
+  const banner = $("system-warning-banner");
+  const warnings = window.SidekickSystemWarnings.getSystemWarnings(
+    data,
+    loadPreferences().systemWarnings || {}
+  );
+  const message = warnings.map((warning) => {
+    const value = `${Math.round(warning.value)} ${warning.unit}`;
+    const threshold = `${warning.threshold} ${warning.unit}`;
+    return `${warning.label}: ${value} (Grenzwert ${threshold})`;
+  }).join(" · ");
+  const wasHidden = banner.hidden;
+  if (banner.dataset.message !== message) {
+    $("system-warning-message").textContent = message;
+    banner.dataset.message = message;
+  }
+  banner.hidden = warnings.length === 0;
+  if (wasHidden !== banner.hidden) requestAnimationFrame(syncGridLayout);
 }
 
 function getQuickLaunchEntries(query) {
@@ -736,6 +783,8 @@ function applyPreferences() {
   renderEditControls();
   renderBrowserShortcuts();
   renderBrowserShortcutSettings();
+  renderSystemWarningSettings();
+  renderSystemWarningBanner(latestSystemData);
   syncGridLayout();
   renderSettingsPreview();
   if ($("game-library-backdrop").classList.contains("open") && gameLibrary.length) renderGameLibrary();
@@ -1131,6 +1180,40 @@ $("settings-button").addEventListener("click", () => {
   $("settings-panel").setAttribute("aria-hidden", "false");
   $("settings-backdrop").classList.add("open");
   $("settings-backdrop").setAttribute("aria-hidden", "false");
+});
+$("system-warning-options").addEventListener("change", (event) => {
+  const field = event.target.closest("[data-warning-field]");
+  if (!field) return;
+  const definition = window.SidekickSystemWarnings.definitions.find(
+    (item) => item.id === field.dataset.warningId
+  );
+  if (!definition) return;
+
+  const preferences = loadPreferences();
+  const settings = preferences.systemWarnings && typeof preferences.systemWarnings === "object"
+    ? { ...preferences.systemWarnings }
+    : {};
+  const previous = settings[definition.id] && typeof settings[definition.id] === "object"
+    ? settings[definition.id]
+    : {};
+  const setting = {
+    enabled: typeof previous.enabled === "boolean" ? previous.enabled : true,
+    threshold: window.SidekickSystemWarnings.normalizeWarningThreshold(previous.threshold, definition),
+  };
+  if (field.dataset.warningField === "enabled") {
+    setting.enabled = field.checked;
+  } else {
+    setting.threshold = window.SidekickSystemWarnings.normalizeWarningThreshold(field.value, definition);
+  }
+  settings[definition.id] = setting;
+  preferences.systemWarnings = settings;
+  savePreferences(preferences);
+  renderSystemWarningSettings();
+  renderSystemWarningBanner(latestSystemData);
+});
+$("system-warning-settings").addEventListener("click", () => {
+  $("settings-button").click();
+  document.querySelector('[data-settings-tab="warnings"]').click();
 });
 document.querySelectorAll("[data-settings-tab]").forEach((button) => {
   button.addEventListener("click", () => {

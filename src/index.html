@@ -49,6 +49,13 @@
         </div>
       </header>
 
+      <aside id="system-warning-banner" class="system-warning-banner" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <span class="system-warning-icon" aria-hidden="true">!</span>
+        <strong>Systemwarnung</strong>
+        <p id="system-warning-message" class="system-warning-message"></p>
+        <button id="system-warning-settings" class="system-warning-settings" type="button">Warnungen anpassen</button>
+      </aside>
+
       <section class="grid">
         <article class="card cpu-card">
           <div class="card-heading">
@@ -256,6 +263,7 @@
           <button type="button" data-settings-tab="appearance"><span>02</span><strong>Darstellung</strong><small>Design & Schrift</small></button>
           <button type="button" data-settings-tab="dashboard"><span>03</span><strong>Dashboard</strong><small>Karten & Reihenfolge</small></button>
           <button type="button" data-settings-tab="quick"><span>04</span><strong>Schnellzugriff</strong><small>Web & Wetter</small></button>
+          <button type="button" data-settings-tab="warnings"><span>05</span><strong>Warnungen</strong><small>Grenzwerte</small></button>
         </nav>
         <div class="settings-group-grid">
         <section class="settings-group active" data-settings-group="system">
@@ -372,6 +380,14 @@
             <p id="weather-location-status" class="settings-hint">Der eingegebene Ort wird für Wetterdaten an Open-Meteo gesendet. Es findet keine automatische Standortbestimmung statt.</p>
           </div>
         </section>
+        <section class="settings-group" data-settings-group="warnings" hidden>
+          <h3 class="settings-group-title">Systemwarnungen</h3>
+          <div class="settings-section">
+            <p class="settings-hint">Aktiviere einzelne Warnungen und lege fest, ab welchem Wert sie im Dashboard erscheinen. Ein Hinweis bleibt sichtbar, bis der Messwert wieder unter den Grenzwert fällt.</p>
+            <div id="system-warning-options" class="system-warning-options"></div>
+            <p class="settings-hint">Nicht verfügbare Sensorwerte, etwa GPU-Temperatur oder VRAM, werden automatisch übersprungen.</p>
+          </div>
+        </section>
         </div>
       </div>
 
@@ -451,6 +467,7 @@
       </section>
     </div>
 
+    <script src="hardware-alerts.js"></script>
     <script src="renderer.js"></script>
   </body>
 </html>
