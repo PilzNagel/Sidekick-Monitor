@@ -1,0 +1,43 @@
+{
+  "name": "hilfsanwendung",
+  "version": "1.0.4",
+  "description": "Sidekick Monitor - dein persönliches Dashboard für den zweiten Bildschirm",
+  "main": "src/main.js",
+  "author": "",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "build": "electron-builder --win",
+    "build:portable": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "systeminformation": "^5.27.14"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.sidekick.monitor",
+    "productName": "Sidekick Monitor",
+    "icon": "assets/logo.png",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Sidekick Monitor",
+      "runAfterFinish": true
+    }
+  }
+}

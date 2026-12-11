@@ -1,0 +1,11 @@
+node_modules/
+dist/
+builder-debug.yml
+*.blockmap
+*.log
+.env
+.env.*
+!.env.example
+Hilfsanwendung starten.lnk
+Thumbs.db
+.DS_Store
