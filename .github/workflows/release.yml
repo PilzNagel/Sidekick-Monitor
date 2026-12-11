@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing version tag to build and publish
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -32,8 +37,13 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
+          $tag = if ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch") {
+            $env:RELEASE_TAG
+          } else {
+            $env:GITHUB_REF_NAME
+          }
           $manifest = Get-Content package.json -Raw | ConvertFrom-Json
           if ($tag -ne "v$($manifest.version)") {
             throw "Release tag $tag must match package.json version v$($manifest.version)."
