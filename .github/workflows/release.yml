@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Windows installer and portable app
+      - name: Build Windows packages
         run: npm run build -- --publish never
 
       - name: Publish GitHub release
@@ -49,12 +49,9 @@ jobs:
             throw "Release tag $tag must match package.json version v$($manifest.version)."
           }
           $installer = "dist/Sidekick Monitor Setup $($manifest.version).exe"
-          $portable = "dist/Sidekick Monitor $($manifest.version).exe"
-          foreach ($asset in @($installer, $portable)) {
-            if (-not (Test-Path $asset)) {
-              throw "Expected release asset was not built: $asset"
-            }
+          if (-not (Test-Path $installer)) {
+            throw "Expected release asset was not built: $installer"
           }
-          gh release create $tag $installer $portable `
+          gh release create $tag $installer `
             --title "Sidekick Monitor $tag" `
-            --notes "Windows-Installer und portable Version von Sidekick Monitor. Funktionen, Installation und Datenschutz: siehe README."
+            --notes "Windows-Installer für Sidekick Monitor. Funktionen, Installation und Datenschutz: siehe README."

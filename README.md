@@ -4,12 +4,17 @@ Sidekick Monitor ist ein anpassbares Dashboard für einen zweiten Bildschirm unt
 
 **Aktuelle Version: 1.0.4** · **Windows 10/11** · **Lizenz: MIT**
 
+## Vorschau
+
+![Sidekick Monitor Dashboard mit System-, GPU-, Spotify- und Audio-Karten](assets/screenshot-dashboard.png)
+
+![Einstellungen mit Schnellzugriffen und Wetter-Ort](assets/screenshot-settings.png)
+
 ## Download
 
-Die aktuelle Version und ihre Installationsdateien findest du auf der [GitHub-Releases-Seite](https://github.com/PilzNagel/Sidekick-Monitor/releases/latest).
+Die aktuelle Version und den Installer findest du auf der [GitHub-Releases-Seite](https://github.com/PilzNagel/Sidekick-Monitor/releases/latest).
 
-- **Installer (empfohlen):** `Sidekick.Monitor.Setup.x.y.z.exe` – Installationsort wählbar, Startmenü-Eintrag inklusive.
-- **Portable-Version:** `Sidekick.Monitor.x.y.z.exe` – direkt startbar, ohne Installation.
+- **Installer:** `Sidekick.Monitor.Setup.x.y.z.exe` – Installationsort wählbar, Startmenü-Eintrag inklusive.
 
 Der Installer ist derzeit nicht code-signiert. Windows kann beim ersten Start deshalb eine SmartScreen-Warnung anzeigen.
 
@@ -45,6 +50,15 @@ Sidekick Monitor hat keinen Sidekick-Account und keinen eigenen Cloud-Dienst. Sy
 
 Beim Öffnen eines Shortcuts wird dessen Ziel in einem externen Browser geöffnet. Es gibt in dieser Version keine Nachrichtenanzeige.
 
+## Fehler melden und Ideen vorschlagen
+
+Fehler, Probleme oder Verbesserungsideen sind willkommen. Erstelle dafür ein GitHub-Issue:
+
+- [Fehler melden](https://github.com/PilzNagel/Sidekick-Monitor/issues/new?template=bug_report.yml)
+- [Verbesserung vorschlagen](https://github.com/PilzNagel/Sidekick-Monitor/issues/new?template=feature_request.yml)
+
+Bitte nenne bei Fehlern die Sidekick- und Windows-Version und beschreibe die Schritte, mit denen das Problem auftritt. Poste keine Passwörter oder sonstigen privaten Daten. Solange das Repository privat ist, können nur eingeladene Personen Issues sehen und erstellen.
+
 ## Aus dem Quellcode starten
 
 Benötigt werden Node.js und npm. Im Projektordner:
@@ -60,7 +74,7 @@ Windows-Installer und portable Version bauen:
 npm run build
 ```
 
-Die Dateien werden im Ordner `dist/` erzeugt. Release-Tags im Format `vX.Y.Z` starten außerdem den GitHub-Actions-Workflow, der beide Windows-Dateien baut und als Release veröffentlicht. Die Versionsnummer des Tags muss mit `package.json` übereinstimmen.
+Die Dateien werden im Ordner `dist/` erzeugt. Release-Tags im Format `vX.Y.Z` starten außerdem den GitHub-Actions-Workflow, der die Windows-Version baut und ausschließlich den Installer als Release-Datei veröffentlicht. Die Versionsnummer des Tags muss mit `package.json` übereinstimmen.
 
 ## Lizenz
 

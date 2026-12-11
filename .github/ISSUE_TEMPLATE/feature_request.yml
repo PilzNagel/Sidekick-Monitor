@@ -1,0 +1,24 @@
+name: Verbesserung vorschlagen
+description: Schlage eine Funktion oder Verbesserung für Sidekick Monitor vor.
+title: "[Vorschlag]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem soll gelöst werden?
+      description: Beschreibe kurz, was dir derzeit fehlt oder umständlich ist.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Dein Vorschlag
+      description: Wie sollte die Verbesserung deiner Meinung nach funktionieren?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Weitere Ideen oder Beispiele
+    validations:
+      required: false

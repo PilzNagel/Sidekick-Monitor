@@ -1,0 +1,44 @@
+name: Fehler melden
+description: Melde einen reproduzierbaren Fehler in Sidekick Monitor.
+title: "[Fehler]: "
+body:
+  - type: markdown
+    attributes:
+      value: Bitte keine Passwörter, Kontaktdaten oder anderen vertraulichen Angaben posten.
+  - type: input
+    id: version
+    attributes:
+      label: Sidekick-Version
+      placeholder: 1.0.4
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows-Version
+      options:
+        - Windows 11
+        - Windows 10
+        - Andere
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Schritte zum Reproduzieren
+      description: Was hast du gemacht, bevor der Fehler auftrat?
+      placeholder: 1. Einstellungen öffnen ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Verhalten
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Tatsächliches Verhalten
+    validations:
+      required: true
