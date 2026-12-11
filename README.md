@@ -31,8 +31,6 @@ Der Installer ist derzeit nicht code-signiert. Windows kann beim ersten Start de
 - **Einstellungen:** Themes, Farben, Schrift, Sprache, Karten, Windows-Autostart und Sensor-Aktualisierung zwischen 1 und 30 Sekunden.
 - **Fenstersteuerung:** Vollbild sowie Minimieren und Schließen direkt im Dashboard.
 
-Die frühere Nachrichtenkarte und der lokale Benachrichtigungsserver sind nicht Bestandteil dieser Version.
-
 ## Installation und erste Schritte
 
 1. Öffne die [Releases](https://github.com/PilzNagel/Sidekick-Monitor/releases/latest) und lade den Installer herunter.
