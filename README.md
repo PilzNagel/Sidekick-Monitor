@@ -8,8 +8,8 @@ Sidekick Monitor ist ein anpassbares Dashboard für einen zweiten Bildschirm unt
 
 Die aktuelle Version und ihre Installationsdateien findest du auf der [GitHub-Releases-Seite](https://github.com/PilzNagel/Sidekick-Monitor/releases/latest).
 
-- **Installer (empfohlen):** `Sidekick Monitor Setup x.y.z.exe` – Installationsort wählbar, Startmenü-Eintrag inklusive.
-- **Portable-Version:** `Sidekick Monitor x.y.z.exe` – direkt startbar, ohne Installation.
+- **Installer (empfohlen):** `Sidekick.Monitor.Setup.x.y.z.exe` – Installationsort wählbar, Startmenü-Eintrag inklusive.
+- **Portable-Version:** `Sidekick.Monitor.x.y.z.exe` – direkt startbar, ohne Installation.
 
 Der Installer ist derzeit nicht code-signiert. Windows kann beim ersten Start deshalb eine SmartScreen-Warnung anzeigen.
 
