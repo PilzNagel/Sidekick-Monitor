@@ -30,6 +30,12 @@ Der Installer ist derzeit nicht code-signiert. Windows kann beim ersten Start de
 - **Anpassbares Dashboard:** Karten aktivieren, sortieren und individuell gestalten; die Ansicht ordnet sich an die verfügbare Fenstergröße an.
 - **Einstellungen:** Themes, Farben, Schrift, Sprache, Karten, Windows-Autostart und Sensor-Aktualisierung zwischen 1 und 30 Sekunden.
 - **Fenstersteuerung:** Vollbild sowie Minimieren und Schließen direkt im Dashboard.
+- **Akku-Karte:** Zeigt Akkustände von Geräten an, sofern Windows sie meldet.
+- **Zwischenablage:** Merkt sich kopierte Texte während Sidekick geöffnet ist. Der Verlauf lässt sich pausieren und löschen.
+- **Taskmanager-Schnellzugriff:** Öffnet den Windows-Taskmanager direkt aus dem Dashboard.
+- **Launcher-Karte:** Listet erkannte Launcher auf und kann sie starten.
+- **Temp-Ordner:** Öffnet den Windows-Ordner für temporäre Dateien, damit du ihn selbst leeren kannst.
+- **Alles auf Standard setzen:** Setzt die Sidekick-Einstellungen zurück.
 
 ## Installation und erste Schritte
 
