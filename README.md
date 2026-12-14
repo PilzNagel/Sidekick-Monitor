@@ -2,7 +2,7 @@
 
 Sidekick Monitor ist ein anpassbares Dashboard für einen zweiten Bildschirm unter Windows. Es bündelt Systemwerte, Wetter, Audio, Spotify und Spiele in einer übersichtlichen Ansicht – mit einer Bibliothek zum Suchen und Starten erkannter Spiele.
 
-**Aktuelle Version: 1.0.5** · **Windows 10/11** · **Lizenz: MIT**
+**Aktuelle Version: 1.0.7** · **Windows 10/11** · **Lizenz: MIT**
 
 ## Vorschau
 
