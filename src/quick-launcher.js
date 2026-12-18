@@ -1,6 +1,7 @@
 const { execFile } = require("child_process");
 const { promisify } = require("util");
 const { createHash } = require("crypto");
+const { getPowerShellExecutable } = require("./windows-process");
 
 const execFileAsync = promisify(execFile);
 
@@ -9,12 +10,14 @@ async function scanQuickLaunchItems() {
     "$ErrorActionPreference = 'Stop'",
     "$roots = @(\"$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\", \"$env:ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\")",
     "$shell = New-Object -ComObject WScript.Shell",
-    "$items = foreach ($root in $roots) { if (Test-Path -LiteralPath $root) { Get-ChildItem -LiteralPath $root -Filter '*.lnk' -Recurse -File | ForEach-Object { try { $item = $shell.CreateShortcut($_.FullName); if ($item.TargetPath) { [PSCustomObject]@{ name = $_.BaseName; path = $_.FullName; target = $item.TargetPath } } } catch {} } } }",
+    "$items = foreach ($root in $roots) { if (Test-Path -LiteralPath $root) { Get-ChildItem -LiteralPath $root -Filter '*.lnk' -Recurse -File | ForEach-Object { try { $item = $shell.CreateShortcut($_.FullName); if ($item.TargetPath) { [PSCustomObject]@{ name = $_.BaseName; path = $_.FullName; target = $item.TargetPath; iconLocation = $item.IconLocation } } } catch {} } } }",
     "$items | ConvertTo-Json -Depth 3 -Compress",
   ].join("; ");
 
-  const { stdout } = await execFileAsync("powershell.exe", [
+  const { stdout } = await execFileAsync(getPowerShellExecutable(), [
     "-NoProfile",
+    "-WindowStyle",
+    "Hidden",
     "-NonInteractive",
     "-Command",
     script,
@@ -39,6 +42,8 @@ async function scanQuickLaunchItems() {
       id: createHash("sha256").update(identity).digest("hex").slice(0, 24),
       name: String(entry.name).slice(0, 100),
       path: entry.path,
+      target: entry.target,
+      iconLocation: String(entry.iconLocation || "").split(",")[0].trim(),
       type: /\.exe$/i.test(entry.target) ? "app" : "file",
     });
   }

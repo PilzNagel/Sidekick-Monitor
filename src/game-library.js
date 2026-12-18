@@ -3,6 +3,7 @@ const path = require("path");
 const { execFile } = require("child_process");
 const { promisify } = require("util");
 const { createHash } = require("crypto");
+const { getPowerShellExecutable } = require("./windows-process");
 
 const execFileAsync = promisify(execFile);
 const unavailableFsErrors = new Set(["ENOENT", "ENOTDIR", "EACCES", "EPERM"]);
@@ -120,21 +121,24 @@ async function scanEpicGames(addGame) {
     const name = manifest.DisplayName;
     const appName = manifest.AppName;
     if (!name || !appName || manifest.bIsApplication === false || manifest.MainGameAppName) continue;
+    const installPath = manifest.InstallLocation || "";
+    const launchPath = manifest.LaunchExecutable
+      ? path.resolve(installPath, manifest.LaunchExecutable)
+      : "";
+    const executables = installPath ? await findGameExecutables(installPath) : [];
+    const processNames = new Set(executables.map((item) => item.name));
+    if (launchPath && !/launcher|crash|setup|unins|anti.?cheat/i.test(path.basename(launchPath))) {
+      processNames.add(path.basename(launchPath).toLowerCase());
+    }
     addGame({
       id: `epic:${appName}`,
       name,
       launcher: "epic",
       launchType: "epic",
       appName,
-      processName: manifest.LaunchExecutable
-        ? path.basename(path.join(manifest.InstallLocation || "", manifest.LaunchExecutable)).toLowerCase()
-        : "",
-      processNames: manifest.LaunchExecutable
-        ? [path.basename(path.join(manifest.InstallLocation || "", manifest.LaunchExecutable)).toLowerCase()]
-        : [],
-      iconPath: manifest.LaunchExecutable
-        ? path.join(manifest.InstallLocation || "", manifest.LaunchExecutable)
-        : "",
+      processName: launchPath ? path.basename(launchPath).toLowerCase() : "",
+      processNames: [...processNames],
+      iconPath: launchPath || executables[0]?.path || "",
     });
   }
 }
@@ -185,8 +189,10 @@ async function scanStartMenuShortcuts(addGame) {
     "[PSCustomObject]@{ shortcuts = @($shortcuts); steamPaths = @($steamPaths | Select-Object -Unique) } | ConvertTo-Json -Depth 4 -Compress",
   ].join("; ");
 
-  const { stdout } = await execFileAsync("powershell.exe", [
+  const { stdout } = await execFileAsync(getPowerShellExecutable(), [
     "-NoProfile",
+    "-WindowStyle",
+    "Hidden",
     "-NonInteractive",
     "-Command",
     script,

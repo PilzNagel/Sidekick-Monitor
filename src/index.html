@@ -3,38 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <title>Sidekick Monitor</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <div id="startup-splash" class="startup-splash" aria-live="polite">
+      <div class="splash-orbit splash-orbit-one"></div><div class="splash-orbit splash-orbit-two"></div>
+      <img class="splash-logo" src="../assets/logo.svg" alt="Sidekick Monitor Logo">
+      <p class="splash-kicker">SIDEKICK MONITOR</p><h2>Dein System. Im Blick.</h2>
+      <p id="startup-status" class="splash-status">Sensoren und Widgets werden gestartet …</p>
+      <div class="splash-progress"><span></span></div>
+    </div>
     <main class="app-shell">
       <header class="topbar">
+        <button id="section-nav-toggle" class="icon-button section-nav-toggle" type="button" aria-label="Bereiche öffnen" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg></button>
         <div class="time-block">
-          <p class="eyebrow">SYSTEMÜBERSICHT</p>
           <h1><span id="clock-hours">--</span><b>:</b><span id="clock-minutes">--</span><small id="clock-seconds">--</small></h1>
-          <div id="clock-controls" class="clock-controls">
-            <button id="clock-left" title="Uhrzeit nach links"><</button>
-            <span>UHR</span>
-            <button id="clock-right" title="Uhrzeit nach rechts">></button>
-          </div>
         </div>
         <div class="header-right">
-          <form id="quick-search" class="quick-search" role="search">
-            <span>⌕</span>
-            <input id="search-input" type="search" placeholder="Google durchsuchen..." autocomplete="off" aria-label="Im Internet suchen">
-          </form>
-          <button id="quick-launch-button" class="icon-button quick-launch-button" title="Schnellstarter (Strg+K)" aria-label="Schnellstarter öffnen">
+          <button id="header-menu-toggle" class="icon-button header-menu-toggle" type="button" title="Menü öffnen" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+          <div id="header-menu" class="header-menu" hidden>
+            <button type="button" data-menu-action="settings">Einstellungen</button>
+            <button type="button" data-menu-action="styles">Stil ändern</button>
+            <button type="button" data-menu-action="task-manager">Taskmanager</button>
+            <button type="button" data-menu-action="quick-launch">App-Schnellstarter</button>
+            <button type="button" class="game-mode-toggle" data-game-mode-toggle role="switch" aria-checked="false"><span>Spielmodus</span><span class="game-mode-switch-track" aria-hidden="true"><i></i></span></button>
+            <div class="header-menu-support"><strong>Unterstütze mich</strong><a href="https://www.instagram.com/sidekick.monitor" data-external-link>Instagram</a><a href="https://www.tiktok.com/@sidekick.monitor" data-external-link>TikTok</a><a href="https://discord.gg/c92Y9UuRjg" data-external-link>Discord</a></div>
+          </div>
+          <button id="quick-launch-button" class="icon-button quick-launch-button" title="Schnellstarter (Strg+K)" aria-label="Schnellstarter öffnen" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 4.4 12.45l4.32 4.32 1.42-1.42-4.32-4.32A7 7 0 0 0 10.5 3.5Zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm-1 1.5v2.5H7v2h2.5V14h2v-2.5H14v-2h-2.5V7h-2Z"/></svg>
           </button>
-          <div class="date-block">
+          <button id="task-manager-button" class="icon-button task-manager-button" type="button" title="Task-Manager öffnen" aria-label="Windows Task-Manager öffnen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3V3Zm2 2v14h14V5H5Zm2 10h2v2H7v-2Zm4-6h2v8h-2V9Zm4 3h2v5h-2v-5Z"/></svg></button>
+          <div id="date-block" class="date-block">
             <strong id="weekday">--</strong>
             <span id="date">--</span>
           </div>
-          <button id="edit-button" class="icon-button edit-button" title="Karten verschieben und ausblenden" aria-label="Karten bearbeiten">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17.25 9.06-9.06 3.75 3.75L6.75 21H3v-3.75Zm11.12-11.12 1.41-1.41a2 2 0 0 1 2.83 0l.92.92a2 2 0 0 1 0 2.83l-1.41 1.41-3.75-3.75ZM3 22h18v-2H3v2Z"/></svg>
-          </button>
-          <button id="settings-button" class="icon-button" title="Einstellungen">⚙</button>
-          <button id="move-button" class="icon-button" title="Auf zweiten Monitor verschieben">□</button>
+          <button id="classic-settings-button" class="icon-button classic-settings-button" type="button" title="Einstellungen" aria-label="Einstellungen öffnen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6 1.1 2.2 2.4.4.9 2.2 2.1 1.2-.3 2.4 1.5 1.9-1.2 2.1.3 2.4-2.1 1.2-.9 2.2-2.4.4L12 21.3l-2.1-1.1-2.4-.4-.9-2.2-2.1-1.2.3-2.4-1.5-1.9 1.2-2.1-.3-2.4 2.1-1.2.9-2.2 2.4-.4L12 2.5Z"/></svg></button>
+          <button id="classic-style-button" class="icon-button classic-style-button" type="button" title="Stil ändern · Layout-Profile" aria-label="Stil ändern und Layout-Profile öffnen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2.8 2.8 0 0 0 2.1-4.7 1.7 1.7 0 0 1 1.3-2.8H18a3 3 0 0 0 3-3C21 6.4 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/><circle cx="17" cy="10.5" r="1"/></svg></button>
+          <button id="classic-game-mode-button" class="icon-button classic-game-mode-button" type="button" title="Spielmodus umschalten" aria-label="Spielmodus umschalten" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.3 5.8l-1.1 3.7a2.5 2.5 0 0 1-4.2 1L14.2 16H9.8l-2.3 2.5a2.5 2.5 0 0 1-4.2-1l-1.1-3.7A4.5 4.5 0 0 1 6.5 8Z"/><path d="M7 10.5v4m-2-2h4m7-1h.01M18 14h.01"/></svg></button>
+          <button id="settings-button" class="icon-button" title="Einstellungen" hidden>⚙</button>
           <div class="window-controls" aria-label="Fenstersteuerung">
             <button id="window-minimize-button" class="icon-button window-control-button" title="Minimieren" aria-label="Fenster minimieren">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
@@ -48,6 +56,23 @@
           </div>
         </div>
       </header>
+      <nav id="section-drawer" class="section-drawer" aria-label="Bereiche" aria-hidden="true">
+        <button type="button" class="section-nav-item active" data-app-tab="dashboard"><span aria-hidden="true">▦</span><span>Dashboard</span></button>
+        <button type="button" class="section-nav-item" data-app-tab="sidebrows" id="sidebrows-tab"><span aria-hidden="true">◎</span><span>SideBrows</span></button>
+        <button type="button" class="section-nav-item" data-app-tab="sidebot" id="sidebot-tab"><span aria-hidden="true">✦</span><span>SideBot</span></button>
+      </nav>
+      <div id="section-drawer-backdrop" class="section-drawer-backdrop" hidden></div>
+      <section id="dashboard-view" class="dashboard-view">
+
+      <div id="card-edit-tools" class="card-edit-tools" hidden>
+        <label for="clock-position-slider">Uhrzeitposition</label>
+        <input id="clock-position-slider" type="range" min="12" max="75" step="1" value="50" aria-label="Uhrzeit horizontal verschieben">
+        <button id="clock-center-button" class="text-button" type="button">Zentrieren</button>
+      </div>
+
+      <div id="appearance-workspace" class="appearance-workspace" hidden>
+        <button id="appearance-workspace-close" class="icon-button" type="button" aria-label="Zurück zum Dashboard">×</button>
+      </div>
 
       <aside id="system-warning-banner" class="system-warning-banner" role="status" aria-live="polite" aria-atomic="true" hidden>
         <span class="system-warning-icon" aria-hidden="true">!</span>
@@ -59,8 +84,8 @@
       <section class="grid">
         <article class="card cpu-card">
           <div class="card-heading">
-            <span>CPU</span>
-            <span id="cpu-load" class="value">--%</span>
+            <span><span id="cpu-title">CPU</span> <small id="cpu-temperature" class="cpu-temperature" hidden></small></span>
+            <button type="button" class="history-trigger" data-history="cpu" title="Verlauf anzeigen"><span id="cpu-load" class="value">--%</span> ↗ Verlauf</button>
           </div>
           <div class="meter"><div id="cpu-meter" class="meter-fill"></div></div>
           <p id="cpu-name" class="detail">Prozessor wird geladen</p>
@@ -70,7 +95,7 @@
         <article class="card memory-card">
           <div class="card-heading">
             <span>ARBEITSSPEICHER</span>
-            <span id="memory-load" class="value">--%</span>
+            <button type="button" class="history-trigger" data-history="memory" title="Verlauf anzeigen"><span id="memory-load" class="value">--%</span> ↗ Verlauf</button>
           </div>
           <div class="meter"><div id="memory-meter" class="meter-fill"></div></div>
           <p id="memory-detail" class="detail">--</p>
@@ -89,7 +114,7 @@
             <div><span>↓ Empfang</span><strong id="rx-rate">-- MB/s</strong></div>
             <div><span>↑ Versand</span><strong id="tx-rate">-- MB/s</strong></div>
           </div>
-          <p id="network-address" class="detail">--</p>
+          <div class="network-meta"><p id="network-address" class="detail">--</p><p id="network-ping" class="detail">Ping: --</p></div>
         </article>
 
         <article class="card weather-card">
@@ -106,37 +131,59 @@
             <span id="weather-range">H: --° · T: --°</span>
             <span id="weather-wind">Wind -- km/h</span>
           </div>
+          <button id="weather-forecast-open" class="weather-forecast-open" type="button"><span aria-hidden="true">☼</span> Vier-Tage-Vorschau <b aria-hidden="true">→</b></button>
         </article>
 
-        <article class="card gpu-card">
-          <div class="card-heading"><span>GRAFIK</span><span id="gpu-load" class="value">--%</span></div>
-          <div class="meter"><div id="gpu-meter" class="meter-fill"></div></div>
-          <p id="gpu-name" class="detail">GPU wird geladen</p>
-          <div class="gpu-details">
-            <div><span>Temperatur</span><strong id="gpu-temperature">--</strong></div>
-            <div><span>VRAM genutzt</span><strong id="gpu-vram-used">--</strong></div>
-            <div><span>VRAM gesamt</span><strong id="gpu-vram-total">--</strong></div>
-            <div><span>Taktrate</span><strong id="gpu-clocks">--</strong></div>
+        <article id="gpu-card" class="card gpu-card">
+          <div class="card-heading"><span>GRAFIK</span><button type="button" class="history-trigger" data-history="gpu" title="Verlauf anzeigen"><span id="gpu-load" class="value">--%</span> ↗ Verlauf</button></div>
+          <div class="gpu-device-grid">
+            <section class="gpu-side" id="gpu-side-primary" aria-label="Grafikkarte 1">
+              <div class="meter" id="gpu-meter-row"><div id="gpu-meter" class="meter-fill"></div></div>
+              <p id="gpu-name" class="detail">GPU wird geladen</p>
+              <div class="gpu-details">
+                <div id="gpu-temperature-row"><span>Temperatur</span><strong id="gpu-temperature"></strong></div>
+                <div id="gpu-vram-used-row"><span>VRAM genutzt</span><strong id="gpu-vram-used"></strong></div>
+                <div id="gpu-vram-total-row"><span>VRAM gesamt</span><strong id="gpu-vram-total"></strong></div>
+                <div id="gpu-clocks-row"><span>Taktrate</span><strong id="gpu-clocks"></strong></div>
+              </div>
+            </section>
+            <section class="gpu-side gpu-side-secondary" id="gpu-side-secondary" aria-label="Grafikkarte 2" hidden>
+              <div class="gpu-side-heading"><span id="gpu2-label">GPU 2</span><strong id="gpu2-load"></strong></div>
+              <div class="meter" id="gpu2-meter-row"><div id="gpu2-meter" class="meter-fill"></div></div>
+              <p id="gpu2-name" class="detail"></p>
+              <div class="gpu-details">
+                <div id="gpu2-temperature-row"><span>Temperatur</span><strong id="gpu2-temperature"></strong></div>
+                <div id="gpu2-vram-used-row"><span>VRAM genutzt</span><strong id="gpu2-vram-used"></strong></div>
+                <div id="gpu2-vram-total-row"><span>VRAM gesamt</span><strong id="gpu2-vram-total"></strong></div>
+                <div id="gpu2-clocks-row"><span>Taktrate</span><strong id="gpu2-clocks"></strong></div>
+              </div>
+            </section>
           </div>
         </article>
 
         <article class="card game-card">
-          <div class="card-heading"><span>AKTIVES SPIEL</span><span id="game-state" class="status">Wartet</span></div>
-          <div class="game-content">
-            <div id="game-icon" class="game-icon">G</div>
-            <div>
-              <strong id="game-name">Kein Spiel aktiv</strong>
-              <p id="game-process">Spielerkennung bereit</p>
+          <section class="game-pane">
+            <div class="card-heading"><span>AKTIVES SPIEL</span><span id="game-state" class="status">Wartet</span></div>
+            <div class="game-content">
+              <div id="game-icon" class="game-icon">G</div>
+              <div>
+                <strong id="game-name">Kein Spiel aktiv</strong>
+                <p id="game-process">Spielerkennung bereit</p>
+              </div>
             </div>
-          </div>
             <div id="game-volume-control" class="game-volume-control" hidden>
               <label for="game-volume">Spiel-Lautstärke <output id="game-volume-value">--%</output></label>
               <input id="game-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Lautstärke des aktiven Spiels">
               <span id="game-volume-status" class="game-volume-status"></span>
             </div>
-          <button id="game-library-open" class="game-library-open">
-            <span>⌘</span> Spielebibliothek <b>→</b>
-          </button>
+            <button id="game-library-open" class="game-library-open">
+              <span>⌘</span> Spielebibliothek <b>→</b>
+            </button>
+          </section>
+          <section class="launcher-pane">
+            <div class="card-heading"><span id="launchers-title">LAUNCHER</span><button id="launchers-refresh" class="clipboard-clear" type="button" title="Launcher neu suchen">↻</button></div>
+            <div id="launcher-list" class="launcher-list"><p class="empty-state">Launcher werden gesucht …</p></div>
+          </section>
         </article>
 
         <article class="card spotify-card">
@@ -152,14 +199,13 @@
             <div class="spotify-transport">
               <button id="spotify-open" title="Spotify öffnen" aria-label="Spotify öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.41l-8.3 8.3-1.4-1.42 8.29-8.29H14V3ZM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg></button>
               <button id="spotify-prev" title="Vorheriger Titel" aria-label="Vorheriger Titel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6V5Zm13.5.8v12.4L9 12l10.5-6.2Z"/></svg></button>
-              <button id="spotify-play" class="play-button" title="Wiedergeben / Pause" aria-label="Wiedergeben oder pausieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg></button>
+              <button id="spotify-play" class="play-button" title="Wiedergeben / Pause" aria-label="Wiedergeben oder pausieren" aria-pressed="false" data-playing="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg></button>
               <button id="spotify-next" title="Nächster Titel" aria-label="Nächster Titel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2V5ZM4.5 5.8 15 12 4.5 18.2V5.8Z"/></svg></button>
-            </div>
-            <div class="spotify-volume">
-              <button id="spotify-volume-down" title="Lautstärke leiser" aria-label="Lautstärke leiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Z"/><path d="M17 12h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg></button>
-              <button id="spotify-volume-up" title="Lautstärke lauter" aria-label="Lautstärke lauter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Zm2.5-6v2a7 7 0 0 1 0 8v2a9 9 0 0 0 0-12Z"/></svg></button>
+              <button id="spotify-add-track" title="Aktuellen Titel zur ausgewählten Playlist hinzufügen" aria-label="Titel zur Playlist hinzufügen" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg></button>
             </div>
           </div>
+          <div class="spotify-volume-row"><label for="spotify-volume">Spotify-Lautstärke <output id="spotify-volume-value">--%</output></label><input id="spotify-volume" type="range" min="0" max="100" step="1" value="0" aria-label="Spotify-Lautstärke" disabled></div>
+          <p id="spotify-action-status" class="spotify-action-status" role="status" aria-live="polite"></p>
         </article>
 
         <article class="card discord-card">
@@ -175,36 +221,40 @@
           <div class="discord-actions">
             <button id="discord-mute" title="Mikrofon stumm schalten" aria-label="Mikrofon"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V7a4 4 0 1 0-8 0v4a4 4 0 0 0 4 4Zm-7-4h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V20h3v2H8v-2h3v-2.08A7 7 0 0 1 5 11Z"/></svg><strong>Stumm</strong></button>
             <button id="discord-deafen" title="Hören stumm schalten" aria-label="Hören"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7h5v-8H5a7 7 0 0 1 14 0h-3v8h5v-7a9 9 0 0 0-9-9Z"/></svg><strong>Deafen</strong></button>
-            <button id="discord-camera" title="Kamera an oder aus" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M4 6h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm13 4 5-3v10l-5-3v-4Z"/></svg><strong>Kamera</strong></button>
-            <button id="discord-stream" title="Bildschirmübertragung" aria-label="Bildschirmübertragung"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H13v2h4v2H7v-2h4v-2H3V4Zm2 2v9h14V6H5Zm7 1-4 4h3v3h2v-3h3l-4-4Z"/></svg><strong>Stream</strong></button>
+            <button id="discord-camera" title="Discord bietet dafür kein verlässliches Standard-Tastenkürzel" aria-label="Kamera (nicht verfügbar)" disabled><svg viewBox="0 0 24 24"><path d="M4 6h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm13 4 5-3v10l-5-3v-4Z"/></svg><strong>Kamera</strong></button>
+            <button id="discord-stream" title="Discord bietet dafür kein verlässliches Standard-Tastenkürzel" aria-label="Stream (nicht verfügbar)" disabled><svg viewBox="0 0 24 24"><path d="M3 4h18v13H13v2h4v2H7v-2h4v-2H3V4Zm2 2v9h14V6H5Zm7 1-4 4h3v3h2v-3h3l-4-4Z"/></svg><strong>Stream</strong></button>
             <button id="discord-open" title="Discord öffnen" aria-label="Discord öffnen"><svg viewBox="0 0 24 24"><path d="M19.2 5.1A18 18 0 0 0 14.8 4l-.5 1a16 16 0 0 0-4.6 0l-.5-1a18 18 0 0 0-4.4 1.1C2 9 1.3 12.8 1.6 16.6A17.8 17.8 0 0 0 7 19l1.1-1.5a11 11 0 0 1-1.7-.8l.4-.3a12.6 12.6 0 0 0 10.4 0l.4.3c-.5.3-1.1.6-1.7.8L17 19a17.8 17.8 0 0 0 5.4-2.4c.4-4.4-.7-8.1-3.2-11.5ZM8.7 14.2c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg><strong>Öffnen</strong></button>
           </div>
         </article>
 
         <article class="card audio-card">
-          <div class="card-heading"><span>AUDIO</span><span id="audio-state" class="status">--</span></div>
-          <div class="audio-device">
-            <span class="audio-device-icon" aria-hidden="true">♫</span>
-            <div class="audio-device-copy">
-              <small>Ausgabe</small>
-              <strong id="audio-output-name">Wird erkannt...</strong>
+          <div class="card-heading"><span>AUDIO</span><span class="audio-devices-heading">GERÄTEAUSWAHL</span><span id="audio-state" class="status" hidden>--</span></div>
+          <section class="audio-levels-column" aria-label="Audiopegel">
+            <div class="audio-channel">
+              <label for="audio-volume">Ausgabe</label>
+              <div class="audio-volume-row">
+                <input id="audio-volume" type="range" min="0" max="100" step="1" value="0" aria-label="Ausgabelautstärke">
+                <output id="audio-volume-value">--%</output>
+                <button id="audio-output-mute" class="audio-mute-button" type="button" aria-label="Ausgabe stummschalten" title="Ausgabe stummschalten">♫</button>
+              </div>
             </div>
-            <button id="audio-output-mute" class="audio-mute-button" type="button" aria-label="Ausgabe stummschalten" title="Ausgabe stummschalten">♫</button>
-          </div>
-          <div class="audio-volume-row">
-            <span>Volume</span>
-            <input id="audio-volume" type="range" min="0" max="100" step="1" value="0" aria-label="Systemlautstärke">
-            <output id="audio-volume-value">--%</output>
-          </div>
-          <div class="audio-device audio-input">
-            <span class="audio-device-icon" aria-hidden="true">Mic</span>
-            <div class="audio-device-copy">
-              <small>Mikrofon</small>
-              <strong id="audio-input-name">Wird erkannt...</strong>
+            <div class="audio-channel">
+                <label for="audio-input-volume">Mikrofon-Lautstärke</label>
+              <div class="audio-volume-row">
+                <input id="audio-input-volume" type="range" min="0" max="100" step="1" value="0" aria-label="Mikrofonlautstärke">
+                <output id="audio-input-volume-value">--%</output>
+                <button id="audio-input-mute" class="audio-mute-button" type="button" aria-label="Mikrofon stummschalten" title="Mikrofon stummschalten">●</button>
+              </div>
             </div>
-            <button id="audio-input-mute" class="audio-mute-button" type="button" aria-label="Mikrofon stummschalten" title="Mikrofon stummschalten">●</button>
-          </div>
+          </section>
+          <section class="audio-devices-column" aria-label="Audiogeräte auswählen">
+            <label for="audio-output-device">Ausgabegerät</label>
+            <select id="audio-output-device" aria-label="Ausgabegerät auswählen"><option value="">Wird erkannt …</option></select>
+            <label for="audio-input-device">Mikrofon</label>
+            <select id="audio-input-device" aria-label="Mikrofon auswählen"><option value="">Wird erkannt …</option></select>
+          </section>
         </article>
+
 
         <article class="card disk-card">
           <div class="card-heading"><span>SPEICHER</span></div>
@@ -219,8 +269,12 @@
             <div><dt>Architektur</dt><dd id="architecture">--</dd></div>
             <div><dt>Plattform</dt><dd id="platform">--</dd></div>
             <div><dt>Laufzeit</dt><dd id="uptime">--</dd></div>
-            <div><dt>Akku</dt><dd id="battery">--</dd></div>
           </dl>
+        </article>
+
+        <article class="card quick-apps-card">
+          <div class="card-heading"><span id="quick-apps-title">APP-SCHNELLSTARTER</span><button id="quick-apps-settings" type="button" class="clipboard-clear" data-open-quick-app-settings>Einstellungen</button></div>
+          <div id="quick-app-grid" class="quick-app-grid"><p class="empty-state" id="quick-apps-empty">Apps in den Einstellungen auswählen</p></div>
         </article>
 
         <article class="card browser-shortcuts-card">
@@ -229,8 +283,58 @@
             <p class="empty-state">Links in den Einstellungen hinzufügen</p>
           </div>
         </article>
+
+        <article class="card battery-devices-card">
+          <div class="card-heading"><span id="battery-devices-title">AKKUS</span><span id="battery-devices-status" class="status">Windows-Geräte</span></div>
+          <div id="battery-device-list" class="battery-device-list"><p class="empty-state">Akkus werden gesucht …</p></div>
+        </article>
+
+        <article class="card clipboard-card">
+          <div class="card-heading"><span id="clipboard-title">ZWISCHENABLAGE</span><button id="clipboard-clear" class="clipboard-clear" type="button" title="Verlauf löschen">Leeren</button></div>
+          <p class="clipboard-privacy">Nur während Sidekick geöffnet ist · bleibt lokal</p>
+          <div id="clipboard-list" class="clipboard-list"><p class="empty-state">Kopiere Text, um ihn hier zu merken.</p></div>
+        </article>
+
+      </section>
+      <div id="card-edit-actions" class="card-edit-actions" hidden>
+        <button id="card-arrange-reset" class="text-button" type="button">Zurücksetzen</button>
+        <button id="card-arrange-save" class="text-button card-arrange-save" type="button">Speichern</button>
+      </div>
+      <footer class="support-footer"><span>Sidekick gefällt dir?</span><strong>Unterstütze mich</strong><a href="https://www.instagram.com/sidekick.monitor" data-external-link>Instagram</a><a href="https://www.tiktok.com/@sidekick.monitor" data-external-link>TikTok</a><a href="https://discord.gg/c92Y9UuRjg" data-external-link>Discord</a></footer>
+      </section>
+      <section id="sidebrows-view" class="sidebrows-view" hidden>
+        <div id="sidebrows-tabs" class="sidebrows-tabs" role="tablist" aria-label="Browser-Tabs"><button id="sidebrows-new-tab" type="button" class="sidebrows-new-tab" aria-label="Neuen Tab öffnen">＋</button></div>
+        <div class="sidebrows-toolbar">
+          <button id="sidebrows-back" type="button" aria-label="Zurück">←</button><button id="sidebrows-forward" type="button" aria-label="Vorwärts">→</button><button id="sidebrows-reload" type="button" aria-label="Neu laden">↻</button>
+          <form id="sidebrows-address"><input id="sidebrows-url" type="search" value="https://www.google.com" aria-label="Google-Suche oder Webadresse"><button type="submit">Los</button></form><span id="sidebrows-state">Google · SideBrows</span>
+        </div>
+        <div id="sidebrows-webviews" class="sidebrows-webviews"></div>
+      </section>
+      <section id="sidebot-view" class="sidebot-view" hidden>
+        <aside class="sidebot-sidebar">
+          <div class="sidebot-brand"><span class="sidebot-brand-icon">✦</span><div><strong>SideBot</strong><small>Dein KI-Assistent</small></div></div>
+          <button id="sidebot-new-chat" class="sidebot-action">＋ Neuer Chat</button>
+          <button id="sidebot-translate-open" class="sidebot-action">⇄ Übersetzen</button>
+          <div class="sidebot-history-title">CHATVERLÄUFE</div>
+          <div id="sidebot-chat-list" class="sidebot-chat-list"></div>
+          <button id="sidebot-settings-open" class="sidebot-action sidebot-settings-action">⚙ SideBot-Einstellungen</button>
+        </aside>
+        <div class="sidebot-main">
+          <header class="sidebot-header"><div><p class="eyebrow">SIDEKICK KI</p><h2 id="sidebot-chat-title">Neuer Chat</h2></div><div class="sidebot-header-controls"><select id="sidebot-provider" aria-label="KI-Anbieter"><option value="openai">OpenAI</option><option value="gemini">Gemini</option><option value="anthropic">Claude · Anthropic API</option><option value="nvidia">NVIDIA NIM</option><option value="ollama">Ollama (lokal)</option></select><button id="sidebot-settings-small" class="icon-button" type="button" aria-label="SideBot-Einstellungen">⚙</button></div></header>
+          <div id="sidebot-messages" class="sidebot-messages" aria-live="polite"></div>
+          <form id="sidebot-compose" class="sidebot-compose"><textarea id="sidebot-prompt" rows="2" placeholder="Schreibe eine Nachricht …" aria-label="Nachricht"></textarea><div class="sidebot-compose-footer"><label><input id="sidebot-web-search" type="checkbox" checked> Websuche</label></div><button type="submit" id="sidebot-send" aria-label="Nachricht senden" title="Senden">↑</button></form>
+        </div>
+        <section id="sidebot-translate" class="sidebot-translate" hidden><header><div><p class="eyebrow">SIDE BOT</p><h2>Übersetzen</h2></div><button id="sidebot-translate-close" class="icon-button" type="button" aria-label="Schließen">×</button></header><label for="sidebot-translate-source">Text</label><textarea id="sidebot-translate-source" rows="7" placeholder="Text zum Übersetzen"></textarea><div class="sidebot-translate-options"><select id="sidebot-translate-from"><option value="auto">Sprache automatisch erkennen</option><option>Deutsch</option><option>Englisch</option><option>Französisch</option><option>Spanisch</option><option>Türkisch</option><option>Russisch</option><option>Ukrainisch</option><option>Arabisch</option></select><span>→</span><select id="sidebot-translate-to"><option>Deutsch</option><option>Englisch</option><option>Französisch</option><option>Spanisch</option><option>Türkisch</option><option>Russisch</option><option>Ukrainisch</option><option>Arabisch</option></select></div><button id="sidebot-translate-run" class="sidebot-primary">Übersetzen</button><div id="sidebot-translate-result" class="sidebot-translate-result" aria-live="polite"></div></section>
       </section>
     </main>
+
+    <aside id="style-drawer" class="style-drawer" aria-hidden="true">
+      <header><div><p class="eyebrow">LAYOUT PROFILE</p><h2>Stil ändern</h2></div><button id="style-drawer-close" class="icon-button" type="button" aria-label="Schließen">×</button></header>
+      <label for="layout-profile-select">Gespeicherte Profile</label><select id="layout-profile-select"><option value="">Aktuelles Dashboard</option></select>
+      <div class="layout-profile-actions"><input id="layout-profile-name" type="text" maxlength="32" placeholder="Name für dieses Layout"><button id="save-layout-profile" class="text-button" type="button">Profil speichern</button></div>
+      <label for="game-layout-profile">Profil im Spielmodus</label><select id="game-layout-profile"><option value="">Aktuelles Dashboard behalten</option></select>
+      <p class="settings-hint">Wähle ein gespeichertes Kartenprofil, das Sidekick bei einem erkannten Spiel zeigt.</p>
+    </aside>
 
     <div id="settings-backdrop" class="settings-backdrop" aria-hidden="true">
     <aside id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" aria-hidden="true">
@@ -259,11 +363,13 @@
 
       <div class="settings-layout">
         <nav class="settings-nav" aria-label="Einstellungsgruppen">
-          <button type="button" class="active" data-settings-tab="system" aria-current="page"><span>01</span><strong>Allgemein</strong><small>Sprache & Leistung</small></button>
-          <button type="button" data-settings-tab="appearance"><span>02</span><strong>Darstellung</strong><small>Design & Schrift</small></button>
-          <button type="button" data-settings-tab="dashboard"><span>03</span><strong>Dashboard</strong><small>Karten & Reihenfolge</small></button>
-          <button type="button" data-settings-tab="quick"><span>04</span><strong>Schnellzugriff</strong><small>Web & Wetter</small></button>
-          <button type="button" data-settings-tab="warnings"><span>05</span><strong>Warnungen</strong><small>Grenzwerte</small></button>
+          <button type="button" class="active" data-settings-tab="system" aria-current="page"><span aria-hidden="true">⚙</span><strong>Allgemein</strong><small>Sprache & Leistung</small></button>
+          <button type="button" data-settings-tab="appearance"><span aria-hidden="true">◐</span><strong>Darstellung</strong><small>Design & Schrift</small></button>
+          <button type="button" data-settings-tab="dashboard"><span aria-hidden="true">▦</span><strong>Dashboard</strong><small>Karten & Reihenfolge</small></button>          <button type="button" data-settings-tab="quick"><span aria-hidden="true">⚡</span><strong>Schnellzugriff</strong><small>Web & Wetter</small></button>
+          <button type="button" data-settings-tab="warnings"><span aria-hidden="true">⚠</span><strong>Warnungen</strong><small>Grenzwerte</small></button>
+          <button type="button" data-settings-tab="performance"><span aria-hidden="true">◴</span><strong>Leistung</strong><small>Messung & Spielmodus</small></button>
+          <button type="button" data-settings-tab="integrations"><span aria-hidden="true">↔</span><strong>Verbindungen</strong><small>Spotify & Datenschutz</small></button>
+          <button type="button" data-settings-tab="updates"><span aria-hidden="true">⇧</span><strong>Updates</strong><small>Version & Wartung</small></button>
         </nav>
         <div class="settings-group-grid">
         <section class="settings-group active" data-settings-group="system">
@@ -273,17 +379,49 @@
             <select id="language-select">
               <option value="de">Deutsch</option>
               <option value="en">English</option>
-              <option value="es">Español</option>
-              <option value="fr">Français</option>
-              <option value="nl">Nederlands</option>
-              <option value="it">Italiano</option>
-              <option value="pt">Português</option>
             </select>
           </div>
           <div class="settings-section">
+            <label for="right-menu-style">Rechtes Menü</label>
+            <select id="right-menu-style">
+              <option value="hamburger">Hamburgermenü</option>
+              <option value="classic">Klassische Kopfleiste</option>
+            </select>
+            <p class="settings-hint">Die klassische Kopfleiste zeigt Einstellungen und weitere Aktionen neben der Fenstersteuerung.</p>
+          </div>
+          <div class="settings-section">
+            <label class="desktop-shortcut-option"><input id="game-mode-enabled" type="checkbox"><span>Automatischen Spielmodus aktivieren</span></label>
+            <p class="settings-hint">Erkennt ein Spiel im Vordergrund und reduziert Sidekicks Messlast während des Spielens.</p>
+          </div>
+          <div class="settings-section">
             <label for="sensor-refresh-rate">Sensor-Aktualisierung <output id="sensor-refresh-rate-value">8 Sek.</output></label>
-            <input id="sensor-refresh-rate" type="range" min="1" max="30" step="1" value="8">
-            <p class="settings-hint">Aktualisiert CPU, GPU, RAM, Netzwerk und Systemdaten im gewählten Abstand.</p>
+            <input id="sensor-refresh-rate" type="range" min="5" max="30" step="1" value="15">
+            <p class="settings-hint">Aktualisiert CPU, GPU, RAM, Netzwerk und Systemdaten im gewählten Abstand. Bei erkanntem Spiel wird die Abfrage auf 30 Sekunden reduziert.</p>
+          </div>
+          <div class="settings-section">
+            <label for="gpu-display-mode">Angezeigte Grafikkarte</label>
+            <select id="gpu-display-mode" aria-label="Grafikkarten im Dashboard auswählen">
+              <option value="">Grafikkarten werden erkannt …</option>
+            </select>
+            <p class="settings-hint">Bei „Beide“ zeigt die Grafik-Karte zwei GPUs nebeneinander.</p>
+          </div>
+          <div class="settings-section">
+            <label class="desktop-shortcut-option"><input id="spotify-artwork-lookup" type="checkbox"><span>Spotify-Cover online suchen</span></label>
+            <p class="settings-hint">Wenn aktiviert, wird der aktuelle Titel an Apple iTunes gesendet, um ein Cover zu finden. Standardmäßig aus.</p>
+          </div>
+          <div class="settings-section spotify-integration-settings">
+            <h3>Spotify-Playlist</h3>
+            <label for="spotify-client-id">Spotify Client-ID</label>
+            <input id="spotify-client-id" type="text" inputmode="text" autocomplete="off" maxlength="128" placeholder="Client-ID aus dem Spotify Developer Dashboard">
+            <p class="settings-hint">Lege im <a href="https://developer.spotify.com/dashboard" data-external-link>Spotify Developer Dashboard</a> eine App an und registriere diese Redirect-URI: <code>http://127.0.0.1:43821/callback</code>. Danach verbindest du dein Spotify-Konto. Die Client-ID ist öffentlich; dein Zugriffstoken wird lokal verschlüsselt gespeichert. Im Personal-Tier benötigt das Entwicklerkonto Premium; die App kann bis zu fünf Spotify-Nutzer autorisieren. Sidekick zeigt nur eigene oder kollaborative Playlists an, die du bearbeiten kannst.</p>
+            <div class="spotify-integration-actions"><button id="spotify-connect" class="text-button" type="button">Mit Spotify verbinden</button><button id="spotify-disconnect" class="text-button" type="button" hidden>Verbindung trennen</button></div>
+            <label for="spotify-playlist-select">Ziel-Playlist</label>
+            <select id="spotify-playlist-select" disabled><option value="">Erst Spotify verbinden</option></select>
+            <p id="spotify-integration-status" class="setting-status" role="status">Noch nicht verbunden.</p>
+          </div>
+          <div class="settings-section privacy-note">
+            <h3>Datenschutz & Netzwerk</h3>
+            <p class="settings-hint">Systemwerte, Gerätename und Zwischenablage werden nicht an den Sidekick-Entwickler übertragen. Einstellungen und Hintergrundbilder verschlüsselt Sidekick lokal mit dem Schutz deines Windows-Benutzerkontos; falls Windows das nicht bereitstellt, bleiben sie nur bis zum Beenden im Arbeitsspeicher. Sidekick fragt Updates bei GitHub ab und misst den Ping über Cloudflare. Wenn du einen Wetter-Ort einträgst, wird er an Open-Meteo gesendet. SideBrows überträgt Suchanfragen und besuchte Seiten an Google bzw. die jeweiligen Webseiten. Spotify-Titel werden nur bei aktiviertem Cover-Opt-in an Apple iTunes gesendet. Diese Anbieter sehen dabei die Verbindungsdaten deiner Internetverbindung. Sidekick hat keine eigene Telemetrie oder einen Server, der PC-Daten sammelt. HTTPS verschlüsselt die Verbindung zum jeweiligen Anbieter, aber nicht Ende-zu-Ende vor diesem Anbieter.</p>
           </div>
           <div class="settings-section">
             <label class="desktop-shortcut-option">
@@ -291,35 +429,42 @@
               <span>Desktop-Verknüpfung erstellen</span>
             </label>
           </div>
+          <div class="settings-section">
+            <h3>Einstellungen sichern</h3>
+            <div class="settings-transfer"><button id="export-settings" class="text-button" type="button">Exportieren</button><button id="import-settings" class="text-button" type="button">Importieren</button><input id="settings-import-file" type="file" accept="application/json,.json" hidden></div><p id="settings-transfer-status" class="setting-status" role="status"></p>
+          </div>
+          <div class="settings-section">
+            <h3>Wartung & Updates</h3>
+            <button id="open-temp-folder-button" class="text-button" type="button">Windows-Temp-Ordner öffnen</button>
+            <p id="cache-status" class="setting-status" role="status">Öffnet den Ordner mit temporären Dateien. Du kannst dort selbst auswählen, was du löschst.</p>
+            <p id="update-status" class="settings-hint">Suche nach einer neuen Version …</p>
+            <button id="update-button" class="text-button" type="button" hidden>Neue Version herunterladen</button>
+            <div class="settings-reset-row">
+              <button id="reset-settings-button" class="text-button" type="button">Alles auf Standard setzen</button>
+              <p id="reset-settings-status" class="setting-status" role="status"></p>
+            </div>
+          </div>
         </section>
 
         <section class="settings-group" data-settings-group="appearance" hidden>
-          <h3 class="settings-group-title">Darstellung & Typografie</h3>
-          <div class="settings-section">
-            <h3>Design</h3>
-            <div class="theme-grid">
-              <button class="theme-option theme-charcoal" data-theme="charcoal"><span></span><div><strong>Graphit</strong><small>Präzises Dark</small></div></button>
-              <button class="theme-option theme-sage" data-theme="sage"><span></span><div><strong>Salbei</strong><small>Weiches Glass</small></div></button>
-              <button class="theme-option theme-midnight" data-theme="midnight"><span></span><div><strong>Cyber</strong><small>Neon HUD</small></div></button>
-              <button class="theme-option theme-sunset" data-theme="sunset"><span></span><div><strong>Sonnenuntergang</strong><small>Warmer Blur</small></div></button>
-              <button class="theme-option theme-ice" data-theme="ice"><span></span><div><strong>Eis</strong><small>Klares Frost</small></div></button>
-            </div>
+          <h3 id="settings-group-title-appearance" class="settings-group-title">Darstellung & Farbprofile</h3>
+          <div class="settings-section profile-picker">
+            <div class="profile-picker-heading"><button id="profile-prev" class="profile-arrow" type="button" aria-label="Vorheriges Farbprofil">←</button><div><span>FARBPROFIL</span><h3 id="profile-name">Glacier Blue</h3></div><button id="profile-next" class="profile-arrow" type="button" aria-label="Nächstes Farbprofil">→</button></div>
+            <div id="profile-swatches" class="profile-swatches" aria-label="Farben dieses Profils"></div>
+            <p class="settings-hint">Das Profil stimmt Hintergrund, Karten, Akzentfarben und Dashboard-Details gemeinsam ab.</p>
           </div>
-          <div class="settings-section">
-            <h3>Live-Vorschau</h3>
-            <div id="settings-preview" class="settings-preview">
-              <div class="preview-top">
-                <strong id="preview-clock">20:48</strong>
-                <span id="preview-date">MITTWOCH · 10. DEZ</span>
-              </div>
-              <div id="preview-cards" class="preview-cards"></div>
-            </div>
+          <div class="settings-section appearance-choices">
+            <label for="appearance-mode">Hell-/Dunkelmodus</label>
+            <select id="appearance-mode"><option value="dark">Dunkel</option><option value="light">Hell</option></select>
+            <label for="design-system">Designsystem</label>
+            <select id="design-system">
+              <option value="classic">Classic · Original</option>
+              <option value="glass">Glass · Frost</option>
+            </select>
           </div>
-          <div class="settings-section color-options">
-            <label for="accent-color">Akzentfarbe</label>
-            <input id="accent-color" type="color" value="#9db7a5">
-            <label for="background-color">Hintergrundfarbe</label>
-            <input id="background-color" type="color" value="#0d0e10">
+          <div class="settings-section card-arrange-section">
+            <button id="card-arrange-button" class="text-button" type="button">Karten verschieben</button>
+            <p class="settings-hint">Im Modus erscheint auf jeder Karte ein klarer Ziehgriff. Ziehe Karten an ihre neue Position oder blende sie direkt aus.</p>
           </div>
           <div class="settings-section">
             <label for="font-select">Schriftart</label>
@@ -336,25 +481,23 @@
             <label for="font-size">Schriftgröße <output id="font-size-value">14 px</output></label>
             <input id="font-size" type="range" min="11" max="22" step="1" value="14">
           </div>
+          <div class="settings-section custom-appearance-section">
+            <h3>Eigene Farben & Hintergrund</h3>
+            <label for="custom-accent-color">Akzentfarbe</label><input id="custom-accent-color" type="color" value="#00e676">
+            <label for="custom-background-color">Hintergrundfarbe</label><input id="custom-background-color" type="color" value="#0d0e10">
+            <label for="custom-background-image">Eigenes Hintergrundbild</label><input id="custom-background-image" type="file" accept="image/*">
+            <button id="clear-background-image" class="text-button" type="button">Bild entfernen</button>
+          </div>
           <div class="settings-section">
-            <h3>Uhrposition</h3>
-            <div class="position-options">
-              <button data-clock-position="left">Links</button>
-              <button data-clock-position="center">Mitte</button>
-              <button data-clock-position="right">Rechts</button>
-            </div>
+            <h3>Hilfe</h3><button id="restart-tutorial" class="text-button" type="button">Tutorial erneut starten</button>
           </div>
         </section>
 
         <section class="settings-group" data-settings-group="dashboard" hidden>
           <h3 class="settings-group-title">Dashboard-Karten</h3>
           <div class="settings-section">
-            <h3>Karten anzeigen</h3>
+            <p class="settings-hint">Öffne eine Karte über den Pfeil, um ihre Inhalte einzeln ein- oder auszublenden.</p>
             <div id="card-options" class="card-options"></div>
-          </div>
-          <div class="settings-section">
-            <h3>Kartenreihenfolge</h3>
-            <div id="card-order-options" class="card-order-options"></div>
           </div>
         </section>
 
@@ -369,6 +512,7 @@
               <button id="add-browser-shortcut" class="text-button" type="button">+ Hinzufügen</button>
             </div>
             <div id="browser-shortcut-settings" class="browser-shortcut-settings"></div>
+            <div class="browser-shortcuts-settings-heading"><div><h3>App-Favoriten</h3><p>Bis zu sechs Apps vom PC als Dashboard-Kacheln speichern.</p></div><button id="refresh-quick-apps" class="text-button" type="button">Apps suchen</button></div><div id="quick-app-settings" class="quick-app-settings"><p class="settings-hint">Startmenü wird geladen …</p></div>
             <p id="browser-shortcut-status" class="setting-status" role="status"></p>
           </div>
           <div class="settings-section">
@@ -388,6 +532,9 @@
             <p class="settings-hint">Nicht verfügbare Sensorwerte, etwa GPU-Temperatur oder VRAM, werden automatisch übersprungen.</p>
           </div>
         </section>
+        <section class="settings-group" data-settings-group="performance" hidden><h3 class="settings-group-title">Leistung & Messung</h3><p class="settings-hint">Wähle ein längeres Messintervall, wenn Sidekick beim Spielen möglichst wenig Ressourcen nutzen soll.</p></section>
+        <section class="settings-group" data-settings-group="integrations" hidden><h3 class="settings-group-title">Verbindungen & Datenschutz</h3></section>
+        <section class="settings-group" data-settings-group="updates" hidden><h3 class="settings-group-title">Updates & Wartung</h3></section>
         </div>
       </div>
 
@@ -443,9 +590,6 @@
           <label for="welcome-language">Sprache</label>
           <select id="welcome-language">
             <option value="de">Deutsch</option><option value="en">English</option>
-            <option value="es">Español</option><option value="fr">Français</option>
-            <option value="nl">Nederlands</option><option value="it">Italiano</option>
-            <option value="pt">Português</option>
           </select>
           <label for="welcome-theme">Design</label>
           <select id="welcome-theme">
@@ -467,7 +611,62 @@
       </section>
     </div>
 
+    <div id="history-backdrop" class="feature-backdrop" aria-hidden="true">
+      <section class="feature-panel history-panel" role="dialog" aria-modal="true" aria-labelledby="history-title">
+        <button id="history-close" class="icon-button feature-close" type="button" aria-label="Schließen">×</button>
+        <p class="eyebrow">LETZTE MESSWERTE</p><h2 id="history-title">Verlauf</h2>
+        <p id="history-caption" class="settings-hint">Werte seit dem Öffnen von Sidekick</p>
+        <canvas id="history-chart" width="800" height="300" aria-label="Messwertverlauf"></canvas>
+        <p id="history-empty" class="settings-hint" hidden>Noch keine Messwerte vorhanden.</p>
+      </section>
+    </div>
+
+    <div id="weather-forecast-backdrop" class="feature-backdrop" aria-hidden="true">
+      <section class="feature-panel weather-forecast-panel" role="dialog" aria-modal="true" aria-labelledby="weather-forecast-title">
+        <button id="weather-forecast-close" class="icon-button feature-close" type="button" aria-label="Schließen">×</button>
+        <p class="eyebrow">WETTER · <span id="weather-forecast-city">ORT</span></p><h2 id="weather-forecast-title">Die nächsten vier Tage</h2>
+        <div id="weather-forecast-list" class="weather-forecast-list"></div>
+        <a id="weather-com-link" class="weather-com-link" href="https://www.wetter.com/" data-external-link>Mehr Wetterdetails auf wetter.com <span aria-hidden="true">↗</span></a>
+      </section>
+    </div>
+
+    <div id="tutorial-backdrop" class="feature-backdrop" aria-hidden="true">
+      <section class="feature-panel tutorial-panel" role="dialog" aria-modal="false" aria-labelledby="tutorial-title">
+        <span class="tutorial-pointer" aria-hidden="true">⌄</span>
+        <p class="eyebrow" id="tutorial-step-label">SIDEKICK KURZ ERKLÄRT · 1/5</p>
+        <h2 id="tutorial-title">Dein System im Blick</h2>
+        <p id="tutorial-copy">Die CPU-, RAM- und GPU-Karten zeigen aktuelle Werte. Klicke auf „Verlauf“, um den Verlauf seit dem Start der App zu sehen.</p>
+        <div class="tutorial-actions"><button id="tutorial-skip" class="text-button" type="button">Tutorial überspringen</button><button id="tutorial-next" class="welcome-start" type="button">Weiter →</button></div>
+      </section>
+    </div>
+
+    <div id="update-popup-backdrop" class="feature-backdrop update-popup-backdrop" aria-hidden="true">
+      <section class="feature-panel update-popup-panel" role="dialog" aria-modal="true" aria-labelledby="update-popup-title">
+        <p class="eyebrow">UPDATE VERFÜGBAR</p>
+        <h2 id="update-popup-title">Neue Sidekick-Version</h2>
+        <p id="update-popup-copy" class="settings-hint"></p>
+        <div class="tutorial-actions"><button id="update-popup-later" class="text-button" type="button">Später</button><button id="update-popup-download" class="welcome-start" type="button">Release öffnen →</button></div>
+      </section>
+    </div>
+
+
+    <div id="sidebot-settings-backdrop" class="sidebot-settings-backdrop" hidden></div>
+    <aside id="sidebot-settings" class="sidebot-settings" aria-hidden="true">
+      <header><div><p class="eyebrow">ANPASSUNG</p><h2>SideBot-Einstellungen</h2></div><button id="sidebot-settings-close" class="icon-button" type="button" aria-label="Schließen">×</button></header>
+      <label for="sidebot-provider-setting">Anbieter</label><select id="sidebot-provider-setting"><option value="openai">OpenAI API</option><option value="gemini">Google Gemini API</option><option value="anthropic">Claude · Anthropic API</option><option value="nvidia">NVIDIA NIM</option><option value="ollama">Ollama (lokal)</option></select>
+      <button id="sidebot-test-provider" class="text-button" type="button">Verbindung testen</button><p id="sidebot-settings-status" class="setting-status" role="status"></p>
+      <div class="sidebot-provider-fields" data-provider-fields="openai"><label for="sidebot-openai-key">OpenAI API-Key</label><input id="sidebot-openai-key" type="password" autocomplete="off" placeholder="sk-…"><small id="sidebot-openai-key-status">Noch kein Key gespeichert</small><button id="sidebot-openai-key-clear" class="text-button" type="button">Gespeicherten Key löschen</button><label for="sidebot-openai-model">Modell</label><input id="sidebot-openai-model" value="gpt-4.1-mini" maxlength="80"><p class="settings-hint">Key erstellen: <a href="https://platform.openai.com/api-keys" data-external-link>OpenAI API-Key-Seite</a>. Melde dich an, erstelle einen geheimen Key und füge ihn hier ein. API-Aufrufe können kostenpflichtig sein.</p></div>
+      <div class="sidebot-provider-fields" data-provider-fields="gemini" hidden><label for="sidebot-gemini-key">Gemini API-Key</label><input id="sidebot-gemini-key" type="password" autocomplete="off" placeholder="AIza…"><small id="sidebot-gemini-key-status">Noch kein Key gespeichert</small><button id="sidebot-gemini-key-clear" class="text-button" type="button">Gespeicherten Key löschen</button><label for="sidebot-gemini-model">Modell</label><input id="sidebot-gemini-model" value="gemini-3.8-flash" maxlength="80"><p class="settings-hint">Key erstellen: <a href="https://aistudio.google.com/apikey" data-external-link>Google AI Studio</a>. Erstelle dort einen Gemini-Key und füge ihn hier ein.</p></div>
+      <div class="sidebot-provider-fields" data-provider-fields="anthropic" hidden><label for="sidebot-anthropic-key">Anthropic API-Key</label><input id="sidebot-anthropic-key" type="password" autocomplete="off" placeholder="sk-ant-…"><small id="sidebot-anthropic-key-status">Noch kein Key gespeichert</small><button id="sidebot-anthropic-key-clear" class="text-button" type="button">Gespeicherten Key löschen</button><label for="sidebot-anthropic-model">Claude-Modell</label><input id="sidebot-anthropic-model" value="claude-sonnet-4-5-20250929" maxlength="80"><p class="settings-hint">Erstelle einen Anthropic Developer API-Key in der <a href="https://platform.claude.com/keys/api-keys" data-external-link>Claude Console</a>. Claude Code verwendet einen anderen Anmeldeweg; hier wird ein API-Key benötigt. Die API kann separat kostenpflichtig sein.</p></div>
+      <div class="sidebot-provider-fields" data-provider-fields="nvidia" hidden><label for="sidebot-nvidia-key">NVIDIA API-Key</label><input id="sidebot-nvidia-key" type="password" autocomplete="off" placeholder="nvapi-…"><small id="sidebot-nvidia-key-status">Noch kein Key gespeichert</small><button id="sidebot-nvidia-key-clear" class="text-button" type="button">Gespeicherten Key löschen</button><label for="sidebot-nvidia-model">NVIDIA NIM-Modell</label><input id="sidebot-nvidia-model" value="nvidia/nemotron-3.5-lightning-30b-a3b" maxlength="120"><p class="settings-hint">Erstelle einen Schlüssel im <a href="https://build.nvidia.com/" data-external-link>NVIDIA Build-Katalog</a> und wähle ein verfügbares API-Modell. NVIDIA NIM nutzt hier eine OpenAI-kompatible API; Limits und Kosten hängen vom NVIDIA-Angebot ab.</p></div>
+      <div class="sidebot-provider-fields" data-provider-fields="ollama" hidden><p class="settings-hint">Ollama benötigt keinen API-Key. Installiere Ollama über <a href="https://ollama.com/download" data-external-link>ollama.com/download</a>, starte die App und lade ein Modell. Für Qwen kannst du in PowerShell `ollama pull qwen2.5-coder:7b` ausführen. Die Standardadresse lautet `http://127.0.0.1:11434` und ist lokal auf deinem PC.</p><label for="sidebot-ollama-url">Ollama-Adresse</label><input id="sidebot-ollama-url" value="http://127.0.0.1:11434" maxlength="160"><label for="sidebot-ollama-model">Modell</label><input id="sidebot-ollama-model" value="qwen2.5-coder:7b" maxlength="80"><button id="sidebot-ollama-models" class="text-button" type="button">Installierte Modelle laden</button><select id="sidebot-ollama-model-list" hidden></select></div>
+      <details class="sidebot-advanced"><summary>Datenschutz & Verhalten</summary><p class="settings-hint">API-Schlüssel werden mit Windows-Benutzer-Verschlüsselung lokal gespeichert. Bei OpenAI/Gemini werden Nachrichten an den Anbieter gesendet; es können API-Kosten entstehen. Ollama läuft auf deinem PC, die Websuche sendet Suchbegriffe an DuckDuckGo.</p><label for="sidebot-instructions">Eigene Anweisungen</label><textarea id="sidebot-instructions" rows="3" maxlength="3000" placeholder="Wie soll SideBot antworten?"></textarea><label class="desktop-shortcut-option"><input id="sidebot-memory-enabled" type="checkbox"><span>Gedächtnis verwenden</span></label><p class="settings-hint">Füge einzelne Infos als Felder hinzu. Nur aktivierte Gedächtnisfelder werden an den KI-Anbieter übertragen.</p><div id="sidebot-memory-fields" class="sidebot-memory-fields"></div><button id="sidebot-memory-add" class="text-button" type="button">＋ Gedächtnisfeld hinzufügen</button><button id="sidebot-clear-memory" class="text-button" type="button">Gedächtnis löschen</button></details>
+      <details class="sidebot-advanced"><summary>Plugins & Skills</summary><label class="desktop-shortcut-option"><input id="sidebot-web-plugin" type="checkbox" checked><span>Websuche-Plugin für alle Anbieter</span></label><div id="sidebot-skills" class="sidebot-skills"></div><form id="sidebot-skill-form" class="sidebot-skill-form"><input id="sidebot-skill-name" maxlength="32" placeholder="Eigener Skill"><input id="sidebot-skill-prompt" maxlength="500" placeholder="Anweisung für SideBot"><button type="submit" class="text-button">Skill hinzufügen</button></form></details>
+      <details class="sidebot-advanced"><summary>Chatverläufe verwalten</summary><p class="settings-hint">Chats bleiben lokal verschlüsselt auf diesem Windows-Benutzerkonto.</p><button id="sidebot-clear-chats" class="text-button" type="button">Alle Chatverläufe löschen</button></details>
+      <button id="sidebot-settings-save" class="sidebot-primary">Einstellungen speichern</button>
+    </aside>
     <script src="hardware-alerts.js"></script>
+    <script src="sidebot.js"></script>
     <script src="renderer.js"></script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 const { spawn } = require("child_process");
 const readline = require("readline");
+const { getPowerShellExecutable } = require("./windows-process");
 
 const AUDIO_INTEROP = `
 using System;
@@ -17,6 +18,40 @@ class AudioDeviceEnumeratorComObject {}
 interface IAudioDeviceEnumerator {
   void EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
   void GetDefaultAudioEndpoint(int dataFlow, int role, out IAudioDevice device);
+  void GetDevice([MarshalAs(UnmanagedType.LPWStr)] string id, out IAudioDevice device);
+  void RegisterEndpointNotificationCallback(IntPtr callback);
+  void UnregisterEndpointNotificationCallback(IntPtr callback);
+}
+
+[ComImport]
+[Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E")]
+[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioDeviceCollection {
+  void GetCount(out int count);
+  void Item(int index, out IAudioDevice device);
+}
+
+[ComImport]
+[Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9")]
+class AudioPolicyConfigComObject {}
+
+[ComImport]
+[Guid("F8679F50-850A-41CF-9C72-430F290290C8")]
+[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioPolicyConfig {
+  void GetMixFormat([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr format);
+  void GetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id, [MarshalAs(UnmanagedType.Bool)] bool isDefault, IntPtr format);
+  void ResetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id);
+  void SetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr format, IntPtr mixFormat);
+  void GetProcessingPeriod([MarshalAs(UnmanagedType.LPWStr)] string id, [MarshalAs(UnmanagedType.Bool)] bool isDefault, IntPtr period, IntPtr defaultPeriod);
+  void SetProcessingPeriod([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr period);
+  void GetShareMode([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr mode);
+  void SetShareMode([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr mode);
+  void GetPropertyValue([MarshalAs(UnmanagedType.LPWStr)] string id, [MarshalAs(UnmanagedType.Bool)] bool fxStore, IntPtr key, IntPtr value);
+  void SetPropertyValue([MarshalAs(UnmanagedType.LPWStr)] string id, [MarshalAs(UnmanagedType.Bool)] bool fxStore, IntPtr key, IntPtr value);
+  [PreserveSig]
+  int SetDefaultEndpoint([MarshalAs(UnmanagedType.LPWStr)] string id, int role);
+  void SetEndpointVisibility([MarshalAs(UnmanagedType.LPWStr)] string id, [MarshalAs(UnmanagedType.Bool)] bool visible);
 }
 
 [ComImport]
@@ -162,6 +197,12 @@ public static class SidekickAudio {
     return device;
   }
 
+  static string GetDeviceId(IAudioDevice device) {
+    string id;
+    device.GetId(out id);
+    return id;
+  }
+
   static string GetName(IAudioDevice device) {
     IPropertyStore store;
     device.OpenPropertyStore(STGM_READ, out store);
@@ -191,25 +232,101 @@ public static class SidekickAudio {
       return new {
         available = true,
         name = GetName(device),
+        id = GetDeviceId(device),
         volume = (int)Math.Round(level * 100),
         muted = muted
       };
     } catch {
-      return new { available = false, name = "", volume = 0, muted = false };
+      return new { available = false, name = "", id = "", volume = 0, muted = false };
     }
   }
 
+  static object[] GetDevices(int flow, IAudioDevice fallbackDevice) {
+    var devices = new List<object>();
+    var deviceIds = new HashSet<string>(StringComparer.Ordinal);
+    try {
+      var enumerator = (IAudioDeviceEnumerator)new AudioDeviceEnumeratorComObject();
+      IntPtr collectionPointer;
+      enumerator.EnumAudioEndpoints(flow, 1, out collectionPointer);
+      var collection = (IAudioDeviceCollection)Marshal.GetObjectForIUnknown(collectionPointer);
+      Marshal.Release(collectionPointer);
+      int count;
+      collection.GetCount(out count);
+      for (int index = 0; index < count; index++) {
+        try {
+          IAudioDevice device;
+          collection.Item(index, out device);
+          var id = GetDeviceId(device);
+          var name = GetName(device);
+          if (!String.IsNullOrWhiteSpace(id) && !String.IsNullOrWhiteSpace(name) && deviceIds.Add(id)) devices.Add(new { id = id, name = name });
+        } catch { }
+      }
+    } catch { }
+    // Keep the currently active endpoint selectable even if Windows fails to
+    // enumerate the rest of the endpoint collection on a particular driver.
+    try {
+      var id = GetDeviceId(fallbackDevice);
+      var name = GetName(fallbackDevice);
+      if (!String.IsNullOrWhiteSpace(id) && !String.IsNullOrWhiteSpace(name) && deviceIds.Add(id)) {
+        devices.Insert(0, new { id = id, name = name });
+      }
+    } catch { }
+    return devices.ToArray();
+  }
+
+  static bool IsActiveDevice(int flow, string expectedId) {
+    try {
+      var enumerator = (IAudioDeviceEnumerator)new AudioDeviceEnumeratorComObject();
+      IntPtr collectionPointer;
+      enumerator.EnumAudioEndpoints(flow, 1, out collectionPointer);
+      var collection = (IAudioDeviceCollection)Marshal.GetObjectForIUnknown(collectionPointer);
+      Marshal.Release(collectionPointer);
+      int count;
+      collection.GetCount(out count);
+      for (int index = 0; index < count; index++) {
+        IAudioDevice device;
+        collection.Item(index, out device);
+        if (String.Equals(GetDeviceId(device), expectedId, StringComparison.Ordinal)) return true;
+      }
+    } catch { }
+    return false;
+  }
+
   public static object GetSnapshot() {
+    IAudioDevice defaultOutput = null;
+    IAudioDevice defaultInput = null;
+    try { defaultOutput = GetDevice(0); } catch { }
+    try { defaultInput = GetDevice(1); } catch { }
+    var output = ReadEndpoint(0);
+    var input = ReadEndpoint(1);
     return new {
-      output = ReadEndpoint(0),
-      input = ReadEndpoint(1)
+      output = output,
+      input = input,
+      outputDevices = GetDevices(0, defaultOutput),
+      inputDevices = GetDevices(1, defaultInput)
     };
   }
 
   public static void SetVolume(float level) {
-    var volume = GetVolume(GetDevice(0));
+    SetEndpointVolume(0, level);
+  }
+
+  public static void SetEndpointVolume(int flow, float level) {
+    if (flow != 0 && flow != 1) throw new ArgumentOutOfRangeException("flow");
+    var volume = GetVolume(GetDevice(flow));
     var context = Guid.Empty;
     volume.SetMasterVolumeLevelScalar(Math.Max(0, Math.Min(1, level)), ref context);
+  }
+
+  public static bool SetDefaultDevice(int flow, string id) {
+    if (flow != 0 && flow != 1) throw new ArgumentOutOfRangeException("flow");
+    if (String.IsNullOrWhiteSpace(id)) throw new ArgumentException("Ungültige Audio-Geräte-ID.");
+    if (!IsActiveDevice(flow, id)) throw new InvalidOperationException("Das ausgewählte Audiogerät ist nicht mehr verfügbar.");
+    var policy = (IAudioPolicyConfig)new AudioPolicyConfigComObject();
+    // Set all Windows roles so the selected device is consistently used for normal,
+    // multimedia and communications playback/capture.
+    for (int role = 0; role < 3; role++) Marshal.ThrowExceptionForHR(policy.SetDefaultEndpoint(id, role));
+    return true;
   }
 
   public static void SetMute(int flow, bool muted) {
@@ -301,7 +418,9 @@ while ($true) {
     $result = switch ($request.command) {
       'snapshot' { [SidekickAudio]::GetSnapshot() }
       'setVolume' { [SidekickAudio]::SetVolume([single]$request.value); $true }
+      'setEndpointVolume' { [SidekickAudio]::SetEndpointVolume([int]$request.flow, [single]$request.value); $true }
       'setMute' { [SidekickAudio]::SetMute([int]$request.flow, [bool]$request.muted); $true }
+      'setDefaultDevice' { [SidekickAudio]::SetDefaultDevice([int]$request.flow, [string]$request.deviceId) }
       'getApplicationVolume' { [SidekickAudio]::GetApplicationVolume([string]$request.processName) }
       'setApplicationVolume' { [SidekickAudio]::SetApplicationVolume([string]$request.processName, [int]$request.value) }
       default { throw "Unknown audio command." }
@@ -322,7 +441,7 @@ let startupError = "";
 function startAudioProcess() {
   if (audioProcess && audioReadyPromise) return audioReadyPromise;
 
-  const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", POWERSHELL_SCRIPT], {
+  const child = spawn(getPowerShellExecutable(), ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", POWERSHELL_SCRIPT], {
     windowsHide: true,
     stdio: ["pipe", "pipe", "pipe"],
   });
@@ -431,6 +550,21 @@ async function setAudioVolume(value) {
   return true;
 }
 
+async function setAudioInputVolume(value) {
+  if (!Number.isInteger(value) || value < 0 || value > 100) {
+    throw new RangeError("Mikrofonlautstärke muss zwischen 0 und 100 liegen.");
+  }
+  await requestAudio("setEndpointVolume", { flow: 1, value: value / 100 });
+  return true;
+}
+
+async function setDefaultAudioDevice(flow, deviceId) {
+  if (![0, 1].includes(flow) || typeof deviceId !== "string" || deviceId.length > 1024 || /[\r\n\0]/.test(deviceId)) {
+    throw new TypeError("Ungültige Auswahl des Audiogeräts.");
+  }
+  return requestAudio("setDefaultDevice", { flow, deviceId });
+}
+
 async function setAudioMute(flow, muted) {
   if (![0, 1].includes(flow) || typeof muted !== "boolean") {
     throw new TypeError("Ungültige Audio-Stummschaltung.");
@@ -470,6 +604,8 @@ async function setApplicationVolume(processName, value) {
 module.exports = {
   getAudioSnapshot,
   setAudioVolume,
+  setAudioInputVolume,
+  setDefaultAudioDevice,
   setAudioMute,
   getApplicationVolume,
   setApplicationVolume,

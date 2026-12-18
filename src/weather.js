@@ -56,9 +56,10 @@ async function getWeatherData(city) {
     latitude: String(place.latitude),
     longitude: String(place.longitude),
     current: "temperature_2m,apparent_temperature,weather_code,wind_speed_10m",
-    daily: "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+    hourly: "temperature_2m,weather_code,precipitation_probability",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
     timezone: "auto",
-    forecast_days: "1",
+    forecast_days: "4",
   }).toString();
   const forecast = await getJson(forecastUrl);
   const data = {
@@ -67,9 +68,23 @@ async function getWeatherData(city) {
     feelsLike: forecast.current?.apparent_temperature,
     weatherCode: forecast.current?.weather_code,
     windSpeed: forecast.current?.wind_speed_10m,
+    currentTime: forecast.current?.time,
     high: forecast.daily?.temperature_2m_max?.[0],
     low: forecast.daily?.temperature_2m_min?.[0],
     precipitationProbability: forecast.daily?.precipitation_probability_max?.[0],
+    hourly: (forecast.hourly?.time || []).map((time, index) => ({
+      time,
+      temperature: forecast.hourly?.temperature_2m?.[index],
+      weatherCode: forecast.hourly?.weather_code?.[index],
+      precipitationProbability: forecast.hourly?.precipitation_probability?.[index],
+    })),
+    forecast: (forecast.daily?.time || []).map((date, index) => ({
+      date,
+      weatherCode: forecast.daily?.weather_code?.[index],
+      high: forecast.daily?.temperature_2m_max?.[index],
+      low: forecast.daily?.temperature_2m_min?.[index],
+      precipitationProbability: forecast.daily?.precipitation_probability_max?.[index],
+    })),
     updatedAt: Date.now(),
   };
   weatherCache.set(cacheKey, { data, updatedAt: Date.now() });
